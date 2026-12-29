@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>我的学习打卡本</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1e2433;
+    --muted: #6b7280;
+    --border: #e7eaf1;
+    --primary: #4f6ef7;
+    --primary-soft: #eef2ff;
+    --danger: #ef4444;
+    --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text);
+    padding-bottom: 84px;
+    min-height: 100vh;
+  }
+  .app-shell {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 16px 16px 28px;
+  }
+
+  /* 当启用图片或深色背景时，给顶部文字区域加半透明磨砂底保证清晰 */
+  body.has-custom-bg .topbar,
+  body.has-custom-bg .section-label {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px);
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  body.has-custom-bg .card,
+  body.has-custom-bg .group-block,
+  body.has-custom-bg .status-card,
+  body.has-custom-bg .setting-group,
+  body.has-custom-bg .log-item,
+  body.has-custom-bg .desktop-header {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+  }
+  body.has-custom-bg .day-header {
+    background: rgba(255, 255, 255, 0.78);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  /* 电脑端顶部导航 */
+  .desktop-header {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .top-tabs { display: flex; gap: 6px; }
+  .top-tab-btn {
+    border: none; background: transparent; padding: 8px 14px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .top-tab-btn:hover { background: #f3f4f6; color: var(--text); }
+  .top-tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+  @media (min-width: 640px) {
+    body { padding-bottom: 24px; }
+    .desktop-header { display: flex; }
+    .bottom-nav { display: none !important; }
+  }
+
+  /* 头像样式 */
+  .avatar-circle {
+    border-radius: 50%;
+    background: var(--primary-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.9);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .avatar-sm { width: 32px; height: 32px; font-size: 18px; }
+  .avatar-md { width: 46px; height: 46px; font-size: 24px; }
+  .avatar-lg { width: 64px; height: 64px; font-size: 34px; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .profile-greet {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .topbar h1 { font-size: 19px; margin: 0; font-weight: 700; }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .btn-ghost {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 7px 13px; border-radius: 10px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .btn-ghost:hover { background: #f9fafb; }
+  .btn-primary {
+    border: none; background: var(--primary); color: #fff;
+    padding: 9px 16px; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.94; }
+
+  /* 顶部自由分组状态卡 */
+  .section-label {
+    font-size: 12px; color: var(--muted); font-weight: 600;
+    margin: 0 2px 10px; display: flex; justify-content: space-between;
+  }
+  .status-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px; margin-bottom: 18px;
+  }
+  .status-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow);
+  }
+  .status-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .status-group-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .status-count-pill {
+    font-size: 11px; color: var(--muted); background: #f3f4f6;
+    padding: 2px 8px; border-radius: 999px; font-weight: 600;
+  }
+  .status-last-box {
+    background: #f8fafc; border-left: 3px solid var(--primary);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .status-last-time { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+  /* 自由分组大按钮区 */
+  .group-block {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .group-block-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .tap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 11px; }
+  .tap-btn {
+    border: none; border-radius: 14px; padding: 14px; color: #fff; text-align: left;
+    cursor: pointer; transition: transform 0.08s ease, filter 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08); min-height: 82px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tap-btn:hover { filter: brightness(1.04); }
+  .tap-btn:active { transform: scale(0.96); }
+  .tap-btn-top { display: flex; justify-content: space-between; align-items: center; }
+  .tap-btn-ico { font-size: 23px; }
+  .tap-btn-num {
+    font-size: 11px; background: rgba(255,255,255,0.22);
+    padding: 2px 8px; border-radius: 999px; font-weight: 600;
+  }
+  .tap-btn-name { font-size: 15px; font-weight: 700; margin-top: 8px; word-break: break-all; }
+
+  .demo-banner {
+    background: rgba(255, 251, 235, 0.96); border: 1px solid #fde68a; color: #92400e;
+    border-radius: 12px; padding: 10px 14px; font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+
+  /* 记录本 */
+  .filter-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+  .pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    padding: 6px 13px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 600;
+  }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .day-group { margin-bottom: 16px; }
+  .day-header { font-size: 12px; font-weight: 700; color: var(--muted); margin: 6px 4px 8px; display: flex; justify-content: space-between; }
+  .log-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px 14px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .log-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .log-dot {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff; flex-shrink: 0;
+  }
+  .log-info { min-width: 0; }
+  .log-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .log-group-badge {
+    font-size: 11px; color: var(--muted); background: #f3f4f6;
+    padding: 1px 7px; border-radius: 6px; font-weight: 500;
+  }
+  .log-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .log-note {
+    font-size: 12px; color: #334155; background: #f8fafc;
+    padding: 4px 8px; border-radius: 8px; margin-top: 5px; word-break: break-word;
+  }
+  .log-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn {
+    border: 1px solid var(--border); background: #fff; border-radius: 8px;
+    padding: 5px 9px; font-size: 12px; cursor: pointer; color: var(--muted); font-weight: 500;
+  }
+  .icon-btn:hover { background: #f9fafb; color: var(--text); }
+
+  /* 汇总统计 */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .trophy-banner {
+    background: linear-gradient(135deg, #4f6ef7, #7c3aed);
+    color: #fff; border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+    box-shadow: 0 8px 20px rgba(79, 110, 247, 0.22);
+  }
+  .trophy-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .trophy-big { font-size: 28px; font-weight: 800; margin: 4px 0; }
+  .trophy-sub { font-size: 13px; opacity: 0.94; line-height: 1.5; }
+  .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .donut-box { position: relative; width: 144px; height: 144px; flex-shrink: 0; margin: 0 auto; }
+  .donut-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; pointer-events: none;
+  }
+  .donut-center strong { font-size: 22px; }
+  .donut-center span { font-size: 11px; color: var(--muted); }
+  .bar-list { flex: 1; min-width: 220px; }
+  .bar-row { margin-bottom: 10px; }
+  .bar-row-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; font-weight: 600; }
+  .bar-track { height: 8px; background: #eef2f6; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .week-bars {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+    align-items: end; height: 110px; padding-top: 12px;
+  }
+  .week-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+  .week-col-bar { width: 100%; max-width: 30px; background: var(--primary); border-radius: 6px 6px 2px 2px; min-height: 4px; }
+  .week-col-num { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .week-col-day { font-size: 11px; color: var(--muted); }
+
+  .heatmap-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+  .heat-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 4px; }
+  .heat-cell { aspect-ratio: 1; border-radius: 3px; background: #ebedf0; }
+  .heat-1 { background: #9be9a8; }
+  .heat-2 { background: #40c463; }
+  .heat-3 { background: #30a14e; }
+  .heat-4 { background: #216e39; }
+
+  /* 设置页与装扮选择器 */
+  .setting-group {
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; margin-bottom: 12px; background: var(--card); box-shadow: var(--shadow);
+  }
+  .setting-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .setting-item-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f9fafb; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px; margin-top: 6px; gap: 8px;
+  }
+  .color-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  .bg-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .bg-swatch {
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: transform 0.1s;
+  }
+  .bg-swatch.selected { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79,110,247,0.25); transform: scale(1.03); }
+
+  .avatar-preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .avatar-opt {
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--border); background: #f9fafb;
+    font-size: 20px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .avatar-opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+  /* 弹窗内图标选择器 */
+  .icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: 6px;
+    max-height: 158px;
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f9fafb;
+    margin-top: 6px;
+  }
+  .icon-pick-btn {
+    border: 1px solid transparent;
+    background: #fff;
+    border-radius: 8px;
+    height: 34px;
+    font-size: 19px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-pick-btn:hover { background: var(--primary-soft); }
+  .icon-pick-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+  /* 手机端底部导航 */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 6px 0 8px; z-index: 50;
+  }
+  .nav-btn {
+    border: none; background: none; display: flex; flex-direction: column;
+    align-items: center; gap: 2px; font-size: 11px; color: var(--muted);
+    cursor: pointer; padding: 4px 14px; font-weight: 600;
+  }
+  .nav-btn span.nav-ico { font-size: 20px; }
+  .nav-btn.active { color: var(--primary); }
+
+  /* 撤销提示条 */
+  .toast {
+    position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 12px;
+    display: none; align-items: center; gap: 14px; font-size: 13px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 100; max-width: 92vw;
+  }
+  @media (min-width: 640px) { .toast { bottom: 26px; } }
+  .toast.show { display: flex; }
+  .toast button {
+    border: none; background: #38bdf8; color: #0f172a; font-weight: 700;
+    padding: 4px 11px; border-radius: 8px; cursor: pointer; font-size: 12px;
+  }
+
+  /* 弹窗 */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-width: 440px; border-radius: 18px;
+    padding: 18px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 17px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: inherit;
+  }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .color-choices { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-opt { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .color-opt.selected { border-color: #111827; transform: scale(1.1); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .empty-tip { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 13px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 电脑端顶部导航 -->
+  <header class="desktop-header">
+    <div class="brand">
+      <div class="avatar-circle avatar-sm" id="desktop-avatar">🐱</div>
+      <span id="desktop-title">我的学习打卡本</span>
+    </div>
+    <div class="top-tabs">
+      <button class="top-tab-btn active" data-tab="home">⚡ 打卡</button>
+      <button class="top-tab-btn" data-tab="logs">📝 记录本</button>
+      <button class="top-tab-btn" data-tab="stats">📊 汇总</button>
+      <button class="top-tab-btn" data-tab="settings">⚙️ 分组与装扮</button>
+    </div>
+  </header>
+
+  <!-- 1. 打卡主页 -->
+  <section id="tab-home">
+    <div class="topbar">
+      <div class="profile-greet">
+        <div class="avatar-circle avatar-md" id="home-avatar">🐱</div>
+        <div>
+          <h1 id="home-greeting">学习打卡</h1>
+          <div class="topbar-sub" id="home-today-summary">点一下按钮即刻记录当前时间</div>
+        </div>
+      </div>
+      <button class="btn-ghost" id="btn-open-backfill">+ 补录</button>
+    </div>
+
+    <div id="demo-banner" class="demo-banner hidden">
+      <span>当前有几条示例记录方便你看效果，随时可以一键清空（按钮会保留）</span>
+      <button class="btn-ghost" id="btn-clear-demo" style="white-space:nowrap;">清空示例</button>
+    </div>
+
+    <div class="section-label">
+      <span>📌 各组最近进度</span>
+      <span id="total-count-badge"></span>
+    </div>
+    <div id="status-grid" class="status-grid"></div>
+
+    <div id="tap-groups-container"></div>
+  </section>
+
+  <!-- 2. 记录本 -->
+  <section id="tab-logs" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>记录本</h1>
+        <div class="topbar-sub">手滑随时改删；之前学过的也能点右上角补录</div>
+      </div>
+      <button class="btn-primary" id="btn-open-backfill-2">+ 补录次数</button>
+    </div>
+    <div id="log-filter-bar" class="filter-bar"></div>
+    <div id="logs-container"></div>
+  </section>
+
+  <!-- 3. 汇总统计 -->
+  <section id="tab-stats" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>成果欣赏室</h1>
+        <div class="topbar-sub">看看这段时间学了什么、谁占比例最多</div>
+      </div>
+    </div>
+    <div id="stats-range-bar" class="filter-bar">
+      <button class="pill active" data-range="week">本周</button>
+      <button class="pill" data-range="today">今天</button>
+      <button class="pill" data-range="month">本月</button>
+      <button class="pill" data-range="all">全部</button>
+    </div>
+    <div id="stats-content"></div>
+  </section>
+
+  <!-- 4. 设置、装扮与备份 -->
+  <section id="tab-settings" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>分组、装扮与备份</h1>
+        <div class="topbar-sub">自由建组、换头像壁纸、导出备份都在这里</div>
+      </div>
+      <button class="btn-primary" id="btn-add-group">+ 新建分组</button>
+    </div>
+
+    <div id="settings-groups-list"></div>
+
+    <!-- 个性化装扮卡片 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🎨 个人头像与背景装扮</span>
+        <span id="profile-saved-tip" style="font-size:12px;color:#16a34a;font-weight:500;"></span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;">
+        <div class="avatar-circle avatar-lg" id="settings-avatar-preview">🐱</div>
+        <div style="flex:1;min-width:190px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <button class="btn-ghost" id="btn-upload-avatar">📷 上传图片当头像</button>
+            <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+          </div>
+          <div style="font-size:12px;color:var(--muted);">也可以直接点选下面的可爱头像：</div>
+          <div class="avatar-preset-grid" id="avatar-preset-grid"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>我的昵称（会显示在首页和战报上）</label>
+        <input id="p-nickname" placeholder="比如：努力的小王" />
+      </div>
+      <div class="field">
+        <label>个性签名 / 鼓励自己的话（选填）</label>
+        <input id="p-bio" placeholder="比如：每天进步一点点 ✨" />
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>选择背景风格</label>
+        <div class="bg-preset-grid" id="bg-preset-grid"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="btn-upload-bg">🖼️ 上传本地图片当背景</button>
+          <button class="btn-ghost" id="btn-reset-bg">恢复默认浅灰</button>
+          <input type="file" id="bg-file-input" accept="image/*" class="hidden" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💾 导出 / 导入 JSON 备份（防丢失）</div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.6;">
+        记录、头像和背景设置都会一起保存。建议每隔一阵点一下「导出备份」存个 <code>.json</code> 文件，换设备时导入一下就能完整恢复。
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-export-json">导出 JSON 备份</button>
+        <button class="btn-ghost" id="btn-import-json">导入 JSON 恢复</button>
+        <input type="file" id="import-file-input" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 手机端底部导航 -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home"><span class="nav-ico">⚡</span>打卡</button>
+  <button class="nav-btn" data-tab="logs"><span class="nav-ico">📝</span>记录本</button>
+  <button class="nav-btn" data-tab="stats"><span class="nav-ico">📊</span>汇总</button>
+  <button class="nav-btn" data-tab="settings"><span class="nav-ico">⚙️</span>装扮</button>
+</nav>
+
+<!-- 撤回提示条 -->
+<div id="toast" class="toast">
+  <span id="toast-msg">已打卡</span>
+  <button id="toast-undo-btn">撤销</button>
+</div>
+
+<!-- 通用弹窗 -->
+<div id="modal-backdrop" class="modal-backdrop">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'simple_free_study_tracker_v2';
+  const COLORS = ['#4f6ef7','#10b981','#f59e0b','#ec4899','#8b5cf6','#06b6d4','#ef4444','#6366f1','#14b8a6','#f97316'];
+
+  // 70+ 精选可点选图标库
+  const ICON_LIST = [
+    '📚','📖','📝','✏️','🔁','✨','🎯','💡','🧠','📌',
+    '🇯🇵','🇬🇧','🇨🇳','🇰🇷','🇫🇷','🗣️','🎧','📺','💻','⌨️',
+    '🎹','🎸','🎻','🥁','🎤','🎨','🖌️','📷','🎬','🎭',
+    '🌿','🌸','🌻','🍀','☀️','🌙','⭐','🌈','🌊','❄️',
+    '☕','🍵','🍰','🍎','🥛','💊','💧','🏃','🧘','🚴',
+    '🏋️','🏊','🚶','🛌','💤','⏰','⏳','📅','🔥','🏆',
+    '🥇','💎','🎉','🐱','🐶','🐰','🦊','🐼','📁','⚡'
+  ];
+
+  const AVATAR_PRESETS = ['🐱','🐶','🐰','🦊','🐼','🐸','🦉','🐧','🦁','🐨','🦄','🧑‍🎓','👩‍💻','🌟','☕','🎹'];
+
+  const BG_PRESETS = [
+    { id: 'default', name: '默认浅灰', css: '#f5f7fb', textColor: '#1e2433', custom: false },
+    { id: 'warm',    name: '暖杏纸感', css: 'linear-gradient(135deg, #fdfbfb 0%, #f4ebe1 100%)', textColor: '#44403c', custom: true },
+    { id: 'mint',    name: '清新薄荷', css: 'linear-gradient(135deg, #ecfdf5 0%, #cffafe 100%)', textColor: '#065f46', custom: true },
+    { id: 'sky',     name: '晴空浅蓝', css: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)', textColor: '#1e40af', custom: true },
+    { id: 'sakura',  name: '樱花粉雾', css: 'linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%)', textColor: '#9d174d', custom: true },
+    { id: 'lavender',name: '薰衣草紫', css: 'linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%)', textColor: '#4338ca', custom: true },
+    { id: 'sunset',  name: '落日橘暖', css: 'linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%)', textColor: '#334155', custom: true },
+    { id: 'night',   name: '静谧深夜', css: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', textColor: '#f8fafc', custom: true }
+  ];
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function defaultProfile() {
+    return {
+      nickname: '我的学习空间',
+      bio: '按自己的节奏，慢慢来 ✨',
+      avatarType: 'emoji',
+      avatarValue: '🐱',
+      bgType: 'preset',
+      bgValue: 'default'
+    };
+  }
+
+  function createDefaultData() {
+    const now = Date.now();
+    const h = 3600 * 1000;
+    const d = 24 * h;
+    return {
+      isDemo: true,
+      profile: defaultProfile(),
+      groups: [
+        {
+          id: 'g_main',
+          name: '主线学习',
+          icon: '📚',
+          items: [
+            { id: 'i_rev', name: '正课·复习', icon: '🔁', color: '#4f6ef7' },
+            { id: 'i_new', name: '正课·新知', icon: '✨', color: '#8b5cf6' },
+            { id: 'i_jp',  name: '日语',     icon: '🇯🇵', color: '#10b981' }
+          ]
+        },
+        {
+          id: 'g_hobby',
+          name: '兴趣与调剂',
+          icon: '🎹',
+          items: [
+            { id: 'i_piano', name: '钢琴',       icon: '🎹', color: '#ec4899' },
+            { id: 'i_solar', name: '二十四节气', icon: '🌿', color: '#f59e0b' }
+          ]
+        }
+      ],
+      logs: [
+        { id: uid(), groupId: 'g_main', itemId: 'i_jp', groupName: '主线学习', itemName: '日语', itemIcon: '🇯🇵', color: '#10b981', timestamp: now - 2*h, note: '背完第8课单词' },
+        { id: uid(), groupId: 'g_main', itemId: 'i_rev', groupName: '主线学习', itemName: '正课·复习', itemIcon: '🔁', color: '#4f6ef7', timestamp: now - 5*h, note: '' },
+        { id: uid(), groupId: 'g_hobby', itemId: 'i_piano', groupName: '兴趣与调剂', itemName: '钢琴', itemIcon: '🎹', color: '#ec4899', timestamp: now - 1*d + 2*h, note: '练了30分钟' },
+        { id: uid(), groupId: 'g_main', itemId: 'i_rev', groupName: '主线学习', itemName: '正课·复习', itemIcon: '🔁', color: '#4f6ef7', timestamp: now - 1*d, note: '' },
+        { id: uid(), groupId: 'g_hobby', itemId: 'i_solar', groupName: '兴趣与调剂', itemName: '二十四节气', itemIcon: '🌿', color: '#f59e0b', timestamp: now - 2*d, note: '' }
+      ]
+    };
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultData();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.groups) || !Array.isArray(parsed.logs)) return createDefaultData();
+      if (!parsed.profile) parsed.profile = defaultProfile();
+      return parsed;
+    } catch (e) {
+      return createDefaultData();
+    }
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      alert('存储空间不足（可能是上传的背景图过大），建议换一张图或导出 JSON 备份。');
+      return false;
+    }
+  }
+
+  let state = loadData();
+  let activeTab = 'home';
+  let logFilterGroupId = 'all';
+  let statsRange = 'week';
+  let lastAddedLogId = null;
+  let toastTimer = null;
+
+  // 压缩上传图片避免超出浏览器存储限制
+  function compressImage(file, maxSize, quality, callback) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxSize || h > maxSize) {
+          if (w >= h) { h = Math.round(h * maxSize / w); w = maxSize; }
+          else { w = Math.round(w * maxSize / h); h = maxSize; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => alert('图片读取失败，请换一张图片试试');
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderAvatarInto(el, profile) {
+    if (!el) return;
+    if (profile.avatarType === 'image' && profile.avatarValue) {
+      el.innerHTML = `<img src="${escapeHtml(profile.avatarValue)}" alt="头像" />`;
+    } else {
+      el.textContent = profile.avatarValue || '🐱';
+    }
+  }
+
+  function applyAppearance() {
+    const p = state.profile || defaultProfile();
+    renderAvatarInto(document.getElementById('desktop-avatar'), p);
+    renderAvatarInto(document.getElementById('home-avatar'), p);
+    renderAvatarInto(document.getElementById('settings-avatar-preview'), p);
+
+    document.getElementById('desktop-title').textContent = (p.nickname || '我的学习空间');
+    document.getElementById('home-greeting').textContent = (p.nickname || '学习打卡');
+
+    if (p.bgType === 'image' && p.bgValue) {
+      document.body.style.background = '';
+      document.body.style.backgroundImage = `url("${p.bgValue}")`;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+      document.body.classList.add('has-custom-bg');
+    } else {
+      const preset = BG_PRESETS.find(b => b.id === p.bgValue) || BG_PRESETS[0];
+      document.body.style.backgroundImage = '';
+      document.body.style.background = preset.css;
+      document.body.classList.toggle('has-custom-bg', !!preset.custom);
+    }
+  }
+
+  function formatTimeText(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const diffMin = Math.floor((Date.now() - ts) / 60000);
+    let ago = '';
+    if (diffMin >= 0 && diffMin < 1) ago = '刚刚 · ';
+    else if (diffMin >= 1 && diffMin < 60) ago = diffMin + '分钟前 · ';
+
+    if (d.toDateString() === now.toDateString()) return ago + '今天 ' + hhmm;
+    const yest = new Date(now);
+    yest.setDate(now.getDate() - 1);
+    if (d.toDateString() === yest.toDateString()) return '昨天 ' + hhmm;
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hhmm;
+  }
+
+  function toDayKey(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function toDatetimeLocalValue(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0') + 'T' +
+      String(d.getHours()).padStart(2, '0') + ':' +
+      String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function getWeekStartTs() {
+    const d = new Date();
+    const day = d.getDay() || 7;
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - day + 1);
+    return d.getTime();
+  }
+
+  function getRangeStartTs(range) {
+    const now = new Date();
+    if (range === 'today') return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (range === 'week') return getWeekStartTs();
+    if (range === 'month') return new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    return 0;
+  }
+
+  function showToast(msg, logId) {
+    lastAddedLogId = logId;
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-undo-btn').style.display = logId ? 'inline-block' : 'none';
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.classList.remove('show'); }, 4500);
+  }
+
+  function doTap(group, item) {
+    const newLog = {
+      id: uid(),
+      groupId: group.id,
+      itemId: item.id,
+      groupName: group.name,
+      itemName: item.name,
+      itemIcon: item.icon,
+      color: item.color,
+      timestamp: Date.now(),
+      note: ''
+    };
+    state.logs.unshift(newLog);
+    saveData();
+    renderAll();
+    showToast('已打卡：' + item.icon + ' ' + item.name, newLog.id);
+  }
+
+  // 渲染主页
+  function renderHome() {
+    const p = state.profile || defaultProfile();
+    const todayStart = getRangeStartTs('today');
+    const todayCount = state.logs.filter(l => l.timestamp >= todayStart).length;
+    const bioPart = p.bio ? (p.bio + ' ｜ ') : '';
+    document.getElementById('home-today-summary').textContent =
+      bioPart + (todayCount > 0 ? ('今天已打卡 ' + todayCount + ' 次') : '点一下按钮即刻记录');
+    document.getElementById('total-count-badge').textContent = '总打卡 ' + state.logs.length + ' 次';
+
+    document.getElementById('demo-banner').classList.toggle('hidden', !state.isDemo);
+
+    const itemCounts = {};
+    state.logs.forEach(l => {
+      itemCounts[l.itemId] = (itemCounts[l.itemId] || 0) + 1;
+    });
+
+    const statusGrid = document.getElementById('status-grid');
+    if (state.groups.length === 0) {
+      statusGrid.innerHTML = '<div class="empty-tip">还没有分组，去「分组与装扮」新建一个吧</div>';
+    } else {
+      const weekStart = getWeekStartTs();
+      statusGrid.innerHTML = state.groups.map(g => {
+        const gLogs = state.logs.filter(l => l.groupId === g.id).sort((a, b) => b.timestamp - a.timestamp);
+        const weekCount = gLogs.filter(l => l.timestamp >= weekStart).length;
+        const last = gLogs[0];
+        return `
+          <div class="status-card">
+            <div class="status-head">
+              <div class="status-group-name">${escapeHtml(g.icon)} ${escapeHtml(g.name)}</div>
+              <span class="status-count-pill">本周 ${weekCount} · 共 ${gLogs.length} 次</span>
+            </div>
+            <div class="status-last-box">
+              ${last
+                ? `上次学了：${escapeHtml(last.itemIcon)} ${escapeHtml(last.itemName)}<span class="status-last-time">${escapeHtml(formatTimeText(last.timestamp))}</span>`
+                : `上次学了：暂无记录<span class="status-last-time">点下面按钮记第一笔</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const container = document.getElementById('tap-groups-container');
+    container.innerHTML = state.groups.map(g => {
+      const itemsHtml = g.items.length === 0
+        ? '<div class="empty-tip" style="padding:10px;">该组还没有按钮，去「分组与装扮」添加</div>'
+        : `<div class="tap-grid">${g.items.map(item => `
+            <button class="tap-btn" style="background:${escapeHtml(item.color)};" data-gid="${escapeHtml(g.id)}" data-iid="${escapeHtml(item.id)}">
+              <div class="tap-btn-top">
+                <span class="tap-btn-ico">${escapeHtml(item.icon)}</span>
+                <span class="tap-btn-num">${itemCounts[item.id] || 0} 次</span>
+              </div>
+              <div class="tap-btn-name">${escapeHtml(item.name)}</div>
+            </button>
+          `).join('')}</div>`;
+      return `
+        <div class="group-block">
+          <div class="group-block-title">
+            <span>${escapeHtml(g.icon)} ${escapeHtml(g.name)}</span>
+          </div>
+          ${itemsHtml}
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.tap-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = state.groups.find(x => x.id === btn.dataset.gid);
+        const i = g && g.items.find(x => x.id === btn.dataset.iid);
+        if (g && i) doTap(g, i);
+      });
+    });
+  }
+
+  // 渲染记录本
+  function renderLogs() {
+    const filterBar = document.getElementById('log-filter-bar');
+    const pills = [{ id: 'all', label: '全部记录' }].concat(
+      state.groups.map(g => ({ id: g.id, label: g.icon + ' ' + g.name }))
+    );
+    filterBar.innerHTML = pills.map(p =>
+      `<button class="pill ${logFilterGroupId === p.id ? 'active' : ''}" data-filter="${escapeHtml(p.id)}">${escapeHtml(p.label)}</button>`
+    ).join('');
+    filterBar.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        logFilterGroupId = btn.dataset.filter;
+        renderLogs();
+      });
+    });
+
+    const filtered = state.logs
+      .filter(l => logFilterGroupId === 'all' || l.groupId === logFilterGroupId)
+      .sort((a, b) => b.timestamp - a.timestamp);
+
+    const container = document.getElementById('logs-container');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-tip">这里还没有记录哦，回首页点一下按钮，或者点右上角「+ 补录次数」吧！</div>';
+      return;
+    }
+
+    const byDay = {};
+    filtered.forEach(l => {
+      const k = toDayKey(l.timestamp);
+      if (!byDay[k]) byDay[k] = [];
+      byDay[k].push(l);
+    });
+
+    const todayKey = toDayKey(Date.now());
+    const yestKey = toDayKey(Date.now() - 86400000);
+
+    container.innerHTML = Object.keys(byDay).sort((a, b) => b.localeCompare(a)).map(dayKey => {
+      const list = byDay[dayKey];
+      let dayTitle = dayKey;
+      if (dayKey === todayKey) dayTitle = '今天 (' + dayKey + ')';
+      else if (dayKey === yestKey) dayTitle = '昨天 (' + dayKey + ')';
+
+      const rows = list.map(l => {
+        const d = new Date(l.timestamp);
+        const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        return `
+          <div class="log-item">
+            <div class="log-left">
+              <div class="log-dot" style="background:${escapeHtml(l.color || '#4f6ef7')}">${escapeHtml(l.itemIcon || '📌')}</div>
+              <div class="log-info">
+                <div class="log-title">
+                  <span>${escapeHtml(l.itemName)}</span>
+                  <span class="log-group-badge">${escapeHtml(l.groupName)}</span>
+                </div>
+                <div class="log-meta">${hhmm}</div>
+                ${l.note ? `<div class="log-note">${escapeHtml(l.note)}</div>` : ''}
+              </div>
+            </div>
+            <div class="log-actions">
+              <button class="icon-btn" data-edit-log="${escapeHtml(l.id)}">编辑</button>
+              <button class="icon-btn" style="color:var(--danger);" data-del-log="${escapeHtml(l.id)}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="day-group">
+          <div class="day-header"><span>${escapeHtml(dayTitle)}</span><span>共 ${list.length} 次</span></div>
+          ${rows}
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-edit-log]').forEach(b => b.addEventListener('click', () => openLogModal(b.dataset.editLog)));
+    container.querySelectorAll('[data-del-log]').forEach(b => b.addEventListener('click', () => {
+      const idx = state.logs.findIndex(x => x.id === b.dataset.delLog);
+      if (idx === -1) return;
+      const removed = state.logs.splice(idx, 1)[0];
+      saveData();
+      renderAll();
+      showToast('已删除：' + removed.itemName, null);
+    }));
+  }
+
+  // 渲染汇总统计
+  function renderStats() {
+    document.querySelectorAll('#stats-range-bar .pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.range === statsRange);
+    });
+
+    const p = state.profile || defaultProfile();
+    const startTs = getRangeStartTs(statsRange);
+    const logs = state.logs.filter(l => l.timestamp >= startTs);
+    const rangeNames = { today: '今天', week: '本周', month: '本月', all: '全部时间' };
+    const rangeLabel = rangeNames[statsRange];
+    const container = document.getElementById('stats-content');
+
+    const itemMap = {};
+    const groupMap = {};
+    logs.forEach(l => {
+      const iKey = l.itemName + '||' + (l.itemIcon || '');
+      if (!itemMap[iKey]) {
+        itemMap[iKey] = { name: l.itemName, icon: l.itemIcon || '📌', color: l.color || '#4f6ef7', count: 0 };
+      }
+      itemMap[iKey].count++;
+
+      const gKey = l.groupName || '未分组';
+      if (!groupMap[gKey]) groupMap[gKey] = { name: gKey, count: 0 };
+      groupMap[gKey].count++;
+    });
+
+    const itemsArr = Object.values(itemMap).sort((a, b) => b.count - a.count);
+    const groupsArr = Object.values(groupMap).sort((a, b) => b.count - a.count);
+    const total = logs.length;
+    const topItem = itemsArr[0];
+    const topPct = topItem && total ? Math.round((topItem.count / total) * 100) : 0;
+    const activeDays = new Set(logs.map(l => toDayKey(l.timestamp))).size;
+
+    const avatarInner = p.avatarType === 'image' && p.avatarValue
+      ? `<img src="${escapeHtml(p.avatarValue)}" alt="头像" />`
+      : escapeHtml(p.avatarValue || '🐱');
+
+    const bannerHtml = `
+      <div class="trophy-banner">
+        <div class="trophy-head">
+          <div class="avatar-circle avatar-sm">${avatarInner}</div>
+          <div style="font-size:13px;opacity:0.95;font-weight:600;">${escapeHtml(p.nickname || '我')} 的${rangeLabel}战报</div>
+        </div>
+        <div class="trophy-big">${total} 次打卡</div>
+        <div class="trophy-sub">
+          ${total === 0
+            ? '这个时间段还没有记录，快去打个卡点亮它！'
+            : `一共学了 <b>${activeDays}</b> 天 ｜ 占比最高的是 <b>${escapeHtml(topItem.icon)} ${escapeHtml(topItem.name)}</b>（占 <b>${topPct}%</b>，共 ${topItem.count} 次）`
+          }
+        </div>
+      </div>
+    `;
+
+    let donutHtml = '';
+    if (total > 0) {
+      const C = 2 * Math.PI * 52;
+      let offset = 0;
+      const circles = itemsArr.map(it => {
+        const len = (it.count / total) * C;
+        const el = `<circle cx="70" cy="70" r="52" fill="none" stroke="${escapeHtml(it.color)}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 70 70)"></circle>`;
+        offset += len;
+        return el;
+      }).join('');
+
+      const bars = itemsArr.map(it => {
+        const pct = Math.round((it.count / total) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-row-top">
+              <span>${escapeHtml(it.icon)} ${escapeHtml(it.name)}</span>
+              <span>${it.count}次 (${pct}%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%;background:${escapeHtml(it.color)};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      donutHtml = `
+        <div class="card">
+          <div class="card-title">🥧 ${rangeLabel}各项目占比</div>
+          <div class="donut-wrap">
+            <div class="donut-box">
+              <svg width="144" height="144" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="52" fill="none" stroke="#eef2f6" stroke-width="22"></circle>
+                ${circles}
+              </svg>
+              <div class="donut-center">
+                <strong>${total}</strong>
+                <span>总次数</span>
+              </div>
+            </div>
+            <div class="bar-list">${bars}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    let groupSummaryHtml = '';
+    if (groupsArr.length > 0) {
+      groupSummaryHtml = `
+        <div class="card">
+          <div class="card-title">🗂️ 按分组汇总</div>
+          ${groupsArr.map(g => {
+            const pct = Math.round((g.count / total) * 100);
+            return `
+              <div class="bar-row">
+                <div class="bar-row-top">
+                  <span>${escapeHtml(g.name)}</span>
+                  <span>${g.count}次 (${pct}%)</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${pct}%;background:var(--primary);"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    const weekStart = getWeekStartTs();
+    const dayLabels = ['一','二','三','四','五','六','日'];
+    const dayCounts = [0,0,0,0,0,0,0];
+    state.logs.forEach(l => {
+      if (l.timestamp >= weekStart && l.timestamp < weekStart + 7 * 86400000) {
+        const idx = Math.floor((l.timestamp - weekStart) / 86400000);
+        if (idx >= 0 && idx < 7) dayCounts[idx]++;
+      }
+    });
+    const maxDay = Math.max(1, ...dayCounts);
+    const weekBarsHtml = `
+      <div class="card">
+        <div class="card-title">📅 本周每天打卡柱状图</div>
+        <div class="week-bars">
+          ${dayCounts.map((c, i) => {
+            const hPct = c === 0 ? 4 : Math.max(14, Math.round((c / maxDay) * 76));
+            return `
+              <div class="week-col">
+                <div class="week-col-num">${c || ''}</div>
+                <div class="week-col-bar" style="height:${hPct}px;opacity:${c === 0 ? 0.2 : 1};"></div>
+                <div class="week-col-day">${dayLabels[i]}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    const dayMap = {};
+    state.logs.forEach(l => {
+      const k = toDayKey(l.timestamp);
+      dayMap[k] = (dayMap[k] || 0) + 1;
+    });
+    const thisWeekMonday = new Date(weekStart);
+    const startHeatMonday = new Date(thisWeekMonday);
+    startHeatMonday.setDate(thisWeekMonday.getDate() - 11 * 7);
+
+    let heatCols = '';
+    for (let w = 0; w < 12; w++) {
+      let cells = '';
+      for (let r = 0; r < 7; r++) {
+        const cellDate = new Date(startHeatMonday);
+        cellDate.setDate(startHeatMonday.getDate() + w * 7 + r);
+        const k = toDayKey(cellDate.getTime());
+        const c = dayMap[k] || 0;
+        const lvl = c === 0 ? '' : (c === 1 ? 'heat-1' : (c === 2 ? 'heat-2' : (c <= 4 ? 'heat-3' : 'heat-4')));
+        cells += `<div class="heat-cell ${lvl}" title="${k}: ${c}次"></div>`;
+      }
+      heatCols += `<div class="heat-col">${cells}</div>`;
+    }
+
+    const heatmapHtml = `
+      <div class="card">
+        <div class="card-title">🟩 近 12 周努力足迹</div>
+        <div class="heatmap-grid">${heatCols}</div>
+      </div>
+    `;
+
+    container.innerHTML = bannerHtml + donutHtml + groupSummaryHtml + weekBarsHtml + heatmapHtml;
+  }
+
+  // 渲染设置与装扮页
+  function renderSettings() {
+    const list = document.getElementById('settings-groups-list');
+    if (state.groups.length === 0) {
+      list.innerHTML = '<div class="empty-tip">点右上角「+ 新建分组」开始建你自己的组</div>';
+    } else {
+      list.innerHTML = state.groups.map((g, gIdx) => {
+        const itemsHtml = g.items.map((it, iIdx) => `
+          <div class="setting-item-row">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <span class="color-dot" style="background:${escapeHtml(it.color)}"></span>
+              <span style="font-size:14px;font-weight:600;">${escapeHtml(it.icon)} ${escapeHtml(it.name)}</span>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              ${iIdx > 0 ? `<button class="icon-btn" data-move-item="${g.id}:${iIdx}:-1">↑</button>` : ''}
+              ${iIdx < g.items.length - 1 ? `<button class="icon-btn" data-move-item="${g.id}:${iIdx}:1">↓</button>` : ''}
+              <button class="icon-btn" data-edit-item="${g.id}:${it.id}">改</button>
+              <button class="icon-btn" style="color:var(--danger);" data-del-item="${g.id}:${it.id}">删</button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="setting-group">
+            <div class="setting-group-head">
+              <strong style="font-size:15px;">${escapeHtml(g.icon)} ${escapeHtml(g.name)}</strong>
+              <div style="display:flex;gap:4px;">
+                ${gIdx > 0 ? `<button class="icon-btn" data-move-group="${gIdx}:-1">↑</button>` : ''}
+                ${gIdx < state.groups.length - 1 ? `<button class="icon-btn" data-move-group="${gIdx}:1">↓</button>` : ''}
+                <button class="icon-btn" data-edit-group="${escapeHtml(g.id)}">改名</button>
+                <button class="icon-btn" style="color:var(--danger);" data-del-group="${escapeHtml(g.id)}">删组</button>
+              </div>
+            </div>
+            ${itemsHtml}
+            <button class="btn-ghost" style="width:100%;margin-top:8px;" data-add-item="${escapeHtml(g.id)}">+ 在该组里添加按钮</button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-edit-group]').forEach(b => b.addEventListener('click', () => openGroupModal(b.dataset.editGroup)));
+      list.querySelectorAll('[data-del-group]').forEach(b => b.addEventListener('click', () => {
+        if (!confirm('确定删除整个分组吗？（以前的打卡记录不会丢）')) return;
+        state.groups = state.groups.filter(g => g.id !== b.dataset.delGroup);
+        saveData(); renderAll();
+      }));
+      list.querySelectorAll('[data-move-group]').forEach(b => b.addEventListener('click', () => {
+        const [idxStr, dirStr] = b.dataset.moveGroup.split(':');
+        const idx = Number(idxStr), to = idx + Number(dirStr);
+        if (to < 0 || to >= state.groups.length) return;
+        const tmp = state.groups[idx]; state.groups[idx] = state.groups[to]; state.groups[to] = tmp;
+        saveData(); renderAll();
+      }));
+      list.querySelectorAll('[data-add-item]').forEach(b => b.addEventListener('click', () => openItemModal(b.dataset.addItem, null)));
+      list.querySelectorAll('[data-edit-item]').forEach(b => b.addEventListener('click', () => {
+        const [gid, iid] = b.dataset.editItem.split(':');
+        openItemModal(gid, iid);
+      }));
+      list.querySelectorAll('[data-del-item]').forEach(b => b.addEventListener('click', () => {
+        const [gid, iid] = b.dataset.delItem.split(':');
+        const g = state.groups.find(x => x.id === gid);
+        if (!g || !confirm('确定删除这个按钮吗？')) return;
+        g.items = g.items.filter(i => i.id !== iid);
+        saveData(); renderAll();
+      }));
+      list.querySelectorAll('[data-move-item]').forEach(b => b.addEventListener('click', () => {
+        const [gid, idxStr, dirStr] = b.dataset.moveItem.split(':');
+        const g = state.groups.find(x => x.id === gid);
+        const idx = Number(idxStr), to = idx + Number(dirStr);
+        if (!g || to < 0 || to >= g.items.length) return;
+        const tmp = g.items[idx]; g.items[idx] = g.items[to]; g.items[to] = tmp;
+        saveData(); renderAll();
+      }));
+    }
+
+    // 渲染装扮区
+    const p = state.profile || defaultProfile();
+    document.getElementById('p-nickname').value = p.nickname || '';
+    document.getElementById('p-bio').value = p.bio || '';
+
+    const avGrid = document.getElementById('avatar-preset-grid');
+    avGrid.innerHTML = AVATAR_PRESETS.map(em => {
+      const sel = p.avatarType === 'emoji' && p.avatarValue === em;
+      return `<button class="avatar-opt ${sel ? 'selected' : ''}" data-av="${escapeHtml(em)}">${escapeHtml(em)}</button>`;
+    }).join('');
+    avGrid.querySelectorAll('.avatar-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.profile.avatarType = 'emoji';
+        state.profile.avatarValue = btn.dataset.av;
+        saveData();
+        applyAppearance();
+        renderSettings();
+      });
+    });
+
+    const bgGrid = document.getElementById('bg-preset-grid');
+    bgGrid.innerHTML = BG_PRESETS.map(bg => {
+      const sel = p.bgType === 'preset' && p.bgValue === bg.id;
+      return `<div class="bg-swatch ${sel ? 'selected' : ''}" style="background:${bg.css};color:${bg.textColor};" data-bg="${bg.id}">${escapeHtml(bg.name)}</div>`;
+    }).join('');
+    bgGrid.querySelectorAll('.bg-swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        state.profile.bgType = 'preset';
+        state.profile.bgValue = sw.dataset.bg;
+        saveData();
+        applyAppearance();
+        renderSettings();
+      });
+    });
+  }
+
+  // 构建可点击图标库 HTML
+  function buildIconPickerHtml(currentIcon) {
+    return `
+      <div class="icon-picker-grid">
+        ${ICON_LIST.map(ic => `
+          <button type="button" class="icon-pick-btn ${ic === currentIcon ? 'selected' : ''}" data-pick-icon="${escapeHtml(ic)}">${escapeHtml(ic)}</button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function bindIconPicker(inputId) {
+    const inp = document.getElementById(inputId);
+    modalBody.querySelectorAll('[data-pick-icon]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inp.value = btn.dataset.pickIcon;
+        modalBody.querySelectorAll('[data-pick-icon]').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+  }
+
+  // 弹窗
+  const backdrop = document.getElementById('modal-backdrop');
+  const modalBody = document.getElementById('modal-body');
+  function closeModal() { backdrop.classList.remove('show'); }
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+
+  function openGroupModal(groupId) {
+    const g = groupId ? state.groups.find(x => x.id === groupId) : null;
+    const initIcon = g ? g.icon : '📁';
+    modalBody.innerHTML = `
+      <h3>${g ? '修改分组' : '新建自由分组'}</h3>
+      <div class="field">
+        <label>分组名称（比如：主线学习、钢琴、日语）</label>
+        <input id="m-g-name" value="${escapeHtml(g ? g.name : '')}" placeholder="输入分组名" />
+      </div>
+      <div class="field">
+        <label>选个图标（点下方格子直接选，也可自己输入）</label>
+        <input id="m-g-icon" value="${escapeHtml(initIcon)}" />
+        ${buildIconPickerHtml(initIcon)}
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" id="m-cancel">取消</button>
+        <button class="btn-primary" id="m-save">保存</button>
+      </div>
+    `;
+    bindIconPicker('m-g-icon');
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-save').onclick = () => {
+      const name = document.getElementById('m-g-name').value.trim();
+      if (!name) return alert('请填写分组名称');
+      const icon = document.getElementById('m-g-icon').value.trim() || '📁';
+      if (g) {
+        g.name = name; g.icon = icon;
+      } else {
+        state.groups.push({ id: uid(), name, icon, items: [] });
+      }
+      saveData(); closeModal(); renderAll();
+    };
+    backdrop.classList.add('show');
+  }
+
+  function openItemModal(groupId, itemId) {
+    const g = state.groups.find(x => x.id === groupId);
+    if (!g) return;
+    const it = itemId ? g.items.find(x => x.id === itemId) : null;
+    let selectedColor = it ? it.color : COLORS[g.items.length % COLORS.length];
+    const initIcon = it ? it.icon : '📌';
+
+    modalBody.innerHTML = `
+      <h3>${it ? '修改按钮' : '添加按钮到「' + escapeHtml(g.name) + '」'}</h3>
+      <div class="field">
+        <label>按钮名称（如：正课·复习、日语、钢琴）</label>
+        <input id="m-i-name" value="${escapeHtml(it ? it.name : '')}" placeholder="输入名称" />
+      </div>
+      <div class="field">
+        <label>选个图标（点下方格子直接选）</label>
+        <input id="m-i-icon" value="${escapeHtml(initIcon)}" />
+        ${buildIconPickerHtml(initIcon)}
+      </div>
+      <div class="field">
+        <label>按钮颜色</label>
+        <div class="color-choices">
+          ${COLORS.map(c => `<div class="color-opt ${c === selectedColor ? 'selected' : ''}" style="background:${c}" data-c="${c}"></div>`).join('')}
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" id="m-cancel">取消</button>
+        <button class="btn-primary" id="m-save">保存</button>
+      </div>
+    `;
+    bindIconPicker('m-i-icon');
+    modalBody.querySelectorAll('.color-opt').forEach(el => {
+      el.addEventListener('click', () => {
+        modalBody.querySelectorAll('.color-opt').forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedColor = el.dataset.c;
+      });
+    });
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-save').onclick = () => {
+      const name = document.getElementById('m-i-name').value.trim();
+      if (!name) return alert('请填写名称');
+      const icon = document.getElementById('m-i-icon').value.trim() || '📌';
+      if (it) {
+        it.name = name; it.icon = icon; it.color = selectedColor;
+      } else {
+        g.items.push({ id: uid(), name, icon, color: selectedColor });
+      }
+      saveData(); closeModal(); renderAll();
+    };
+    backdrop.classList.add('show');
+  }
+
+  function openLogModal(logId) {
+    const log = logId ? state.logs.find(l => l.id === logId) : null;
+    const allOptions = [];
+    state.groups.forEach(g => {
+      g.items.forEach(it => {
+        allOptions.push({ groupId: g.id, groupName: g.name, item: it });
+      });
+    });
+    if (allOptions.length === 0) return alert('请先在「分组与装扮」里添加一个按钮！');
+
+    const defaultVal = log ? (log.groupId + '::' + log.itemId) : (allOptions[0].groupId + '::' + allOptions[0].item.id);
+    const dtVal = toDatetimeLocalValue(log ? log.timestamp : Date.now());
+
+    modalBody.innerHTML = `
+      <h3>${log ? '编辑这条记录' : '补录之前学过的次数'}</h3>
+      <div class="field">
+        <label>学了什么</label>
+        <select id="m-l-target">
+          ${allOptions.map(o => {
+            const val = o.groupId + '::' + o.item.id;
+            return `<option value="${escapeHtml(val)}" ${val === defaultVal ? 'selected' : ''}>[${escapeHtml(o.groupName)}] ${escapeHtml(o.item.icon)} ${escapeHtml(o.item.name)}</option>`;
+          }).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>打卡时间（可调成昨天或更早）</label>
+        <input type="datetime-local" id="m-l-time" value="${dtVal}" />
+      </div>
+      ${!log ? `
+        <div class="field">
+          <label>补录次数</label>
+          <input type="number" id="m-l-count" min="1" max="200" value="1" />
+          <div class="field-hint">如果之前已经学过好几次、不想从零开始，直接在这里填数字（比如 5）就能一次补上</div>
+        </div>
+      ` : ''}
+      <div class="field">
+        <label>备注（选填，比如学到第几课）</label>
+        <textarea rows="2" id="m-l-note" placeholder="可不填">${escapeHtml(log ? log.note : '')}</textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" id="m-cancel">取消</button>
+        <button class="btn-primary" id="m-save">保存</button>
+      </div>
+    `;
+    document.getElementById('m-cancel').onclick = closeModal;
+    document.getElementById('m-save').onclick = () => {
+      const [gid, iid] = document.getElementById('m-l-target').value.split('::');
+      const g = state.groups.find(x => x.id === gid);
+      const it = g && g.items.find(x => x.id === iid);
+      const ts = new Date(document.getElementById('m-l-time').value).getTime() || Date.now();
+      const note = document.getElementById('m-l-note').value.trim();
+
+      if (log) {
+        if (g && it) {
+          log.groupId = g.id; log.itemId = it.id; log.groupName = g.name;
+          log.itemName = it.name; log.itemIcon = it.icon; log.color = it.color;
+        }
+        log.timestamp = ts;
+        log.note = note;
+      } else if (g && it) {
+        const countEl = document.getElementById('m-l-count');
+        const count = Math.min(200, Math.max(1, parseInt(countEl.value || '1', 10)));
+        for (let i = 0; i < count; i++) {
+          state.logs.unshift({
+            id: uid(), groupId: g.id, itemId: it.id, groupName: g.name,
+            itemName: it.name, itemIcon: it.icon, color: it.color,
+            timestamp: ts - i * 1000, note
+          });
+        }
+        showToast('已补录 ' + count + ' 次：' + it.icon + ' ' + it.name, null);
+      }
+      saveData(); closeModal(); renderAll();
+    };
+    backdrop.classList.add('show');
+  }
+
+  function renderAll() {
+    applyAppearance();
+    renderHome();
+    if (activeTab === 'logs') renderLogs();
+    if (activeTab === 'stats') renderStats();
+    if (activeTab === 'settings') renderSettings();
+  }
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    document.querySelectorAll('.nav-btn, .top-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === activeTab);
+    });
+    ['home', 'logs', 'stats', 'settings'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab);
+    });
+    renderAll();
+  }
+
+  document.querySelectorAll('.nav-btn, .top-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll('#stats-range-bar .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      statsRange = p.dataset.range;
+      renderStats();
+    });
+  });
+
+  document.getElementById('btn-open-backfill').onclick = () => openLogModal(null);
+  document.getElementById('btn-open-backfill-2').onclick = () => openLogModal(null);
+  document.getElementById('btn-add-group').onclick = () => openGroupModal(null);
+
+  document.getElementById('btn-clear-demo').onclick = () => {
+    if (!confirm('将清空示例记录，按钮和分组会保留，确定吗？')) return;
+    state.logs = [];
+    state.isDemo = false;
+    saveData();
+    renderAll();
+  };
+
+  document.getElementById('toast-undo-btn').onclick = () => {
+    if (!lastAddedLogId) return;
+    state.logs = state.logs.filter(l => l.id !== lastAddedLogId);
+    lastAddedLogId = null;
+    document.getElementById('toast').classList.remove('show');
+    saveData();
+    renderAll();
+  };
+
+  // 昵称与签名即时保存
+  function onProfileTextChange() {
+    state.profile.nickname = document.getElementById('p-nickname').value;
+    state.profile.bio = document.getElementById('p-bio').value;
+    saveData();
+    applyAppearance();
+    const tip = document.getElementById('profile-saved-tip');
+    tip.textContent = '✓ 已自动保存';
+    clearTimeout(tip._t);
+    tip._t = setTimeout(() => { tip.textContent = ''; }, 1800);
+  }
+  document.getElementById('p-nickname').addEventListener('input', onProfileTextChange);
+  document.getElementById('p-bio').addEventListener('input', onProfileTextChange);
+
+  // 上传头像与背景图片
+  document.getElementById('btn-upload-avatar').onclick = () => document.getElementById('avatar-file-input').click();
+  document.getElementById('avatar-file-input').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, 240, 0.8, (dataUrl) => {
+      state.profile.avatarType = 'image';
+      state.profile.avatarValue = dataUrl;
+      if (saveData()) { applyAppearance(); renderSettings(); }
+    });
+    e.target.value = '';
+  };
+
+  document.getElementById('btn-upload-bg').onclick = () => document.getElementById('bg-file-input').click();
+  document.getElementById('bg-file-input').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    compressImage(file, 1280, 0.72, (dataUrl) => {
+      state.profile.bgType = 'image';
+      state.profile.bgValue = dataUrl;
+      if (saveData()) { applyAppearance(); renderSettings(); }
+    });
+    e.target.value = '';
+  };
+
+  document.getElementById('btn-reset-bg').onclick = () => {
+    state.profile.bgType = 'preset';
+    state.profile.bgValue = 'default';
+    saveData(); applyAppearance(); renderSettings();
+  };
+
+  // 备份与恢复
+  document.getElementById('btn-export-json').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '学习打卡备份_' + toDayKey(Date.now()) + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  document.getElementById('btn-import-json').onclick = () => {
+    document.getElementById('import-file-input').click();
+  };
+
+  document.getElementById('import-file-input').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.groups) || !Array.isArray(parsed.logs)) throw new Error();
+        if (!parsed.profile) parsed.profile = defaultProfile();
+        state = parsed;
+        saveData();
+        renderAll();
+        alert('备份恢复成功！');
+      } catch (err) {
+        alert('文件格式不对，请选择之前导出的 .json 备份文件。');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
